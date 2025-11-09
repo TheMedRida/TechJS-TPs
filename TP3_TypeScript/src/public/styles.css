@@ -1,0 +1,4 @@
+/* Custom styles can be added here */
+.progress-bar {
+    transition: width 0.3s ease-in-out;
+  }

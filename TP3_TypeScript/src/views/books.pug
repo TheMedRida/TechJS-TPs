@@ -1,0 +1,99 @@
+extends layout
+
+block content
+  // Statistics Section
+  div(class="mb-8")
+    h2(class="text-3xl font-bold text-gray-800 mb-6") Reading Statistics
+    div(class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6")
+      div(class="bg-white rounded-lg shadow-md p-6 text-center")
+        h3(class="text-2xl font-bold text-blue-600") #{statistics.totalBooks}
+        p(class="text-gray-600") Total Books
+      
+      div(class="bg-white rounded-lg shadow-md p-6 text-center")
+        h3(class="text-2xl font-bold text-green-600") #{statistics.finishedBooks}
+        p(class="text-gray-600") Books Read
+      
+      div(class="bg-white rounded-lg shadow-md p-6 text-center")
+        h3(class="text-2xl font-bold text-purple-600") #{statistics.totalPages}
+        p(class="text-gray-600") Total Pages
+      
+      div(class="bg-white rounded-lg shadow-md p-6 text-center")
+        h3(class="text-2xl font-bold text-orange-600") #{statistics.overallPercentage}%
+        p(class="text-gray-600") Overall Progress
+
+    // Progress Bar
+    div(class="bg-white rounded-lg shadow-md p-6")
+      h3(class="text-xl font-semibold mb-4") Overall Reading Progress
+      div(class="w-full bg-gray-200 rounded-full h-4")
+        div(class="bg-blue-600 h-4 rounded-full" style=`width: ${statistics.overallPercentage}%`)
+
+  // Books List
+  div
+    h2(class="text-3xl font-bold text-gray-800 mb-6") Your Books
+    if books.length === 0
+      div(class="bg-white rounded-lg shadow-md p-8 text-center")
+        p(class="text-gray-600 text-lg mb-4") No books added yet.
+        a(href="/books/add" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition") Add Your First Book
+    else
+      div(class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6")
+        each book in books
+          div(class="bg-white rounded-lg shadow-md hover:shadow-lg transition p-6")
+            h3(class="text-xl font-bold text-gray-800 mb-2") #{book.title}
+            p(class="text-gray-600 mb-1") by #{book.author}
+            
+            // Book Info
+            div(class="space-y-2 mb-4")
+              p(class="text-sm")
+                span(class="font-semibold") Status: 
+                span(class=`px-2 py-1 rounded text-xs ${
+                  book.status === 'Read' ? 'bg-green-100 text-green-800' :
+                  book.status === 'Currently reading' ? 'bg-blue-100 text-blue-800' :
+                  book.status === 'Want to read' ? 'bg-yellow-100 text-yellow-800' :
+                  'bg-gray-100 text-gray-800'
+                }`) #{book.status}
+              
+              p(class="text-sm")
+                span(class="font-semibold") Format: 
+                | #{book.format}
+              
+              p(class="text-sm")
+                span(class="font-semibold") Pages: 
+                | #{book.pagesRead}/#{book.pages}
+              
+              if book.suggestedBy
+                p(class="text-sm")
+                  span(class="font-semibold") Suggested by: 
+                  | #{book.suggestedBy}
+
+            // Progress Bar
+            - const percentage = Math.round((book.pagesRead / book.pages) * 100)
+            div(class="mb-4")
+              div(class="flex justify-between text-sm mb-1")
+                span Progress
+                span #{percentage}%
+              div(class="w-full bg-gray-200 rounded-full h-2")
+                div(class=`h-2 rounded-full ${
+                  percentage === 100 ? 'bg-green-600' : 'bg-blue-600'
+                }` style=`width: ${percentage}%`)
+
+            // Actions
+            div(class="flex space-x-2")
+              form(action=`/books/${book._id}/pages` method="POST" class="flex-1")
+                input(
+                  type="number" 
+                  name="pagesRead" 
+                  value=book.pagesRead 
+                  min="0" 
+                  max=book.pages
+                  class="w-full px-3 py-2 border border-gray-300 rounded text-sm"
+                )
+                button(
+                  type="submit" 
+                  class="w-full mt-2 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700 transition"
+                ) Update Pages
+              
+              form(action=`/books/${book._id}/delete` method="POST")
+                button(
+                  type="submit" 
+                  class="bg-red-600 text-white px-3 py-2 rounded text-sm hover:bg-red-700 transition"
+                ) Delete
