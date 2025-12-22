@@ -1,0 +1,91 @@
+<div class="container mx-auto px-4 py-8 max-w-2xl">
+    <div class="bg-white rounded-lg shadow-md p-8">
+      <h1 class="text-3xl font-bold text-gray-800 mb-6">
+        {{ isEditMode ? 'Edit Book' : 'Add New Book' }}
+      </h1>
+  
+      <form [formGroup]="bookForm" (ngSubmit)="onSubmit()">
+        <div class="mb-4">
+          <label for="title" class="block text-gray-700 font-semibold mb-2">
+            Title *
+          </label>
+          <input
+            type="text"
+            id="title"
+            formControlName="title"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            [class.border-red-500]="bookForm.get('title')?.invalid && bookForm.get('title')?.touched"
+          />
+          <div
+            *ngIf="bookForm.get('title')?.invalid && bookForm.get('title')?.touched"
+            class="text-red-500 text-sm mt-1"
+          >
+            <p *ngIf="bookForm.get('title')?.errors?.['required']">Title is required</p>
+            <p *ngIf="bookForm.get('title')?.errors?.['minlength']">
+              Title must be at least 2 characters
+            </p>
+          </div>
+        </div>
+  
+        <div class="mb-4">
+          <label for="author" class="block text-gray-700 font-semibold mb-2">
+            Author *
+          </label>
+          <input
+            type="text"
+            id="author"
+            formControlName="author"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            [class.border-red-500]="bookForm.get('author')?.invalid && bookForm.get('author')?.touched"
+          />
+          <div
+            *ngIf="bookForm.get('author')?.invalid && bookForm.get('author')?.touched"
+            class="text-red-500 text-sm mt-1"
+          >
+            <p *ngIf="bookForm.get('author')?.errors?.['required']">Author is required</p>
+            <p *ngIf="bookForm.get('author')?.errors?.['minlength']">
+              Author must be at least 2 characters
+            </p>
+          </div>
+        </div>
+  
+        <div class="mb-6">
+          <label for="year" class="block text-gray-700 font-semibold mb-2">
+            Year *
+          </label>
+          <input
+            type="number"
+            id="year"
+            formControlName="year"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            [class.border-red-500]="bookForm.get('year')?.invalid && bookForm.get('year')?.touched"
+          />
+          <div
+            *ngIf="bookForm.get('year')?.invalid && bookForm.get('year')?.touched"
+            class="text-red-500 text-sm mt-1"
+          >
+            <p *ngIf="bookForm.get('year')?.errors?.['required']">Year is required</p>
+            <p *ngIf="bookForm.get('year')?.errors?.['min'] || bookForm.get('year')?.errors?.['max']">
+              Please enter a valid year
+            </p>
+          </div>
+        </div>
+  
+        <div class="flex gap-4">
+          <button
+            type="submit"
+            [disabled]="bookForm.invalid || loading"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-200 disabled:bg-gray-400 disabled:cursor-not-allowed flex-1"
+          >
+            {{ loading ? 'Saving...' : (isEditMode ? 'Update Book' : 'Create Book') }}
+          </button>
+          <a
+            routerLink="/books"
+            class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-200 flex-1 text-center"
+          >
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
